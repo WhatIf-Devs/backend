@@ -65,7 +65,7 @@
                 "assetAtDeadline": 1050,
                 "shortfall": -50,
                 "achievementRate": 105,
-                "extraSavingNeeded": null,
+                "extraSavingNeeded": 0,
                 "reachedMonth": "2027-10",
                 "alreadyAchieved": false
               },
@@ -157,7 +157,7 @@
                 "assetAtDeadline": 1050,
                 "shortfall": -50,
                 "achievementRate": 105,
-                "extraSavingNeeded": null,
+                "extraSavingNeeded": 0,
                 "reachedMonth": "2027-10",
                 "alreadyAchieved": false
               },

@@ -40,7 +40,7 @@
             "shortfall": -50,
             "achievementRate": 105,
             "reachedMonth": "2027-10",
-            "extraSavingNeeded": null
+            "extraSavingNeeded": 0
           },
           "negativeAsset": null
         },
@@ -56,6 +56,7 @@
       },
       "allowedNumbers": {
         "amountsMan": [
+          0,
           5.8,
           10,
           40,
@@ -140,7 +141,7 @@
             "shortfall": 0,
             "achievementRate": 100,
             "reachedMonth": "2027-09",
-            "extraSavingNeeded": null
+            "extraSavingNeeded": 0
           },
           "negativeAsset": null
         },
@@ -321,7 +322,7 @@
               "shortfall": -50,
               "achievementRate": 105,
               "reachedMonth": "2027-10",
-              "extraSavingNeeded": null
+              "extraSavingNeeded": 0
             },
             "negativeAsset": null,
             "declines": [
@@ -358,7 +359,7 @@
               "shortfall": -50,
               "achievementRate": 105,
               "reachedMonth": "2027-10",
-              "extraSavingNeeded": null
+              "extraSavingNeeded": 0
             },
             "negativeAsset": null,
             "declines": [

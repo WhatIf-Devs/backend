@@ -1,0 +1,244 @@
+{
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "change",
+        "explain",
+        "clarify",
+        "finance",
+        "refuse"
+      ]
+    },
+    "change": {
+      "type": "object",
+      "properties": {
+        "fromVersionNo": {
+          "type": "integer",
+          "nullable": true
+        },
+        "monthlySaving": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "delta",
+                "absolute"
+              ]
+            },
+            "value": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "mode",
+            "value"
+          ],
+          "nullable": true
+        },
+        "events": {
+          "type": "array",
+          "nullable": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "add",
+                  "update",
+                  "delete"
+                ]
+              },
+              "eventId": {
+                "type": "string",
+                "nullable": true
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "income",
+                  "expense"
+                ],
+                "nullable": true
+              },
+              "amount": {
+                "type": "integer",
+                "nullable": true
+              },
+              "month": {
+                "type": "string",
+                "nullable": true
+              },
+              "repeat": {
+                "type": "string",
+                "enum": [
+                  "once",
+                  "monthly"
+                ],
+                "nullable": true
+              }
+            },
+            "required": [
+              "op"
+            ]
+          }
+        },
+        "goal": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "set",
+                "update",
+                "remove"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            },
+            "amount": {
+              "type": "integer",
+              "nullable": true
+            },
+            "deadline": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "nullable": true
+        },
+        "periodMonths": {
+          "type": "integer",
+          "nullable": true
+        },
+        "solveFor": {
+          "type": "string",
+          "enum": [
+            "monthlySaving"
+          ],
+          "nullable": true
+        }
+      },
+      "nullable": true
+    },
+    "explain": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "result",
+            "term"
+          ]
+        },
+        "versionNos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "term": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "kind",
+        "versionNos"
+      ],
+      "nullable": true
+    },
+    "clarify": {
+      "type": "object",
+      "properties": {
+        "answerText": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "question"
+            ]
+          }
+        }
+      },
+      "required": [
+        "answerText",
+        "options"
+      ],
+      "nullable": true
+    },
+    "finance": {
+      "type": "object",
+      "properties": {
+        "productType": {
+          "type": "string",
+          "enum": [
+            "deposit",
+            "saving"
+          ],
+          "nullable": true
+        },
+        "termMonths": {
+          "type": "integer",
+          "nullable": true
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "maxRate",
+            "baseRate",
+            "term"
+          ],
+          "nullable": true
+        }
+      },
+      "nullable": true
+    },
+    "refuse": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "investment",
+            "product_pick",
+            "spending_advice",
+            "unrelated",
+            "prompt_injection"
+          ]
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "nullable": true
+    }
+  },
+  "required": [
+    "type"
+  ]
+}

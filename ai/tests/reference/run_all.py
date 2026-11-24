@@ -1,4 +1,6 @@
-"""AI 파트 산출물 자체 검사. 실행: python tests/reference/run_all.py (WhatIf_v0 폴더에서)
+"""AI 파트 산출물 자체 검사. 실행: python ai/tests/reference/run_all.py (어느 폴더에서 실행해도 됨)
+
+기대값 JSON을 다시 만들 때는 regenerate.py를 먼저 실행한다.
 
 1. 골든 계산 (API 명세 01 비고)
 2. 검증기 단위 테스트 (tests/validator.cases.json)
@@ -40,8 +42,9 @@ for case in load("tests/golden.simulation.json")["cases"]:
     r = S.simulate(case["condition"])
     s, g = r["summary"], r["summary"]["goal"] or {}
     for k, v in exp.items():
-        got = {"series": r["series"], "finalAsset": s["finalAsset"], "negativeAsset": s["negativeAsset"],
-               "after5Years": s["milestones"]["after5Years"]}.get(k, g.get(k))
+        top = {"series": r["series"], "finalAsset": s["finalAsset"], "negativeAsset": s["negativeAsset"],
+               "after5Years": s["milestones"]["after5Years"], "warnings": r["warnings"]}
+        got = top[k] if k in top else g.get(k)
         ok(got == v, f"golden {case['name']} {k}: {got} != {v}")
 
 # 2. 검증기
@@ -101,6 +104,7 @@ for e in load("schema/examples/api-responses.json")["examples"]:
 for c in load("tests/condition.errors.json")["cases"]:
     got = S.first_condition_error(c["condition"])
     ok((got["code"] if got else None) == c["expect"], f"condition error {c['name']}: {got}")
+    ok((got["message"] if got else None) == c.get("expectMessage"), f"condition error message {c['name']}: {got}")
 
 print("ALL PASS" if not fails else f"{fails} FAIL")
 sys.exit(1 if fails else 0)
