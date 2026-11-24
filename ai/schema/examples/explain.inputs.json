@@ -161,7 +161,6 @@
         "amountsMan": [
           0,
           5.8,
-          10,
           15,
           40,
           55,
@@ -334,9 +333,9 @@
           },
           {
             "versionNo": 3,
-            "title": "노트북 2027년 1월",
+            "title": "노트북 1월·월 60만원",
             "periodMonths": 12,
-            "monthlySaving": 50,
+            "monthlySaving": 60,
             "events": [
               {
                 "name": "성과급",
@@ -353,19 +352,19 @@
                 "repeat": "once"
               }
             ],
-            "finalAsset": 1050,
-            "increase": 550,
+            "finalAsset": 1170,
+            "increase": 670,
             "goal": {
-              "shortfall": -50,
-              "achievementRate": 105,
-              "reachedMonth": "2027-10",
+              "shortfall": -170,
+              "achievementRate": 117,
+              "reachedMonth": "2027-09",
               "extraSavingNeeded": 0
             },
             "negativeAsset": null,
             "declines": [
               {
                 "month": "2027-01",
-                "delta": -100
+                "delta": -90
               }
             ]
           }
@@ -374,20 +373,25 @@
           {
             "from": 2,
             "to": 3,
-            "finalAsset": 0,
+            "finalAsset": 120,
             "changed": [
               {
                 "field": "event.month",
                 "name": "노트북 구입",
                 "from": "2027-05",
                 "to": "2027-01"
+              },
+              {
+                "field": "monthlySaving",
+                "from": 50,
+                "to": 60
               }
             ]
           }
         ]
       },
       "sampleOutput": {
-        "answerText": "V3는 노트북 구입을 2027년 1월로 옮긴 버전이에요. 12개월 뒤 자산은 두 버전 모두 1,050만원으로 같아요.",
+        "answerText": "V3는 노트북 구입을 2027년 1월로 옮기고 월 저축을 60만원으로 늘린 버전이에요. 12개월 뒤 자산은 V3가 V2보다 120만원 많아요.",
         "highlightMonths": [
           "2027-01",
           "2027-05"
@@ -399,18 +403,26 @@
           2,
           3,
           50,
+          60,
+          90,
           100,
+          120,
           150,
+          170,
           550,
-          1050
+          670,
+          1050,
+          1170
         ],
         "percents": [
-          105
+          105,
+          117
         ],
         "months": [
           "2027-01",
           "2027-02",
           "2027-05",
+          "2027-09",
           "2027-10"
         ],
         "periods": [

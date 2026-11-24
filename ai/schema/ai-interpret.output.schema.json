@@ -148,6 +148,13 @@
                   }
                 },
                 "then": {
+                  "required": [
+                    "name",
+                    "type",
+                    "amount",
+                    "month",
+                    "repeat"
+                  ],
                   "properties": {
                     "eventId": {
                       "type": "null"
@@ -403,12 +410,22 @@
           "type": {
             "const": "change"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
           "change": {
             "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "change": {
+            "type": "null"
           }
         }
       }
@@ -419,12 +436,22 @@
           "type": {
             "const": "explain"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
           "explain": {
             "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "explain": {
+            "type": "null"
           }
         }
       }
@@ -435,12 +462,22 @@
           "type": {
             "const": "clarify"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
           "clarify": {
             "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "clarify": {
+            "type": "null"
           }
         }
       }
@@ -451,12 +488,22 @@
           "type": {
             "const": "finance"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
           "finance": {
             "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "finance": {
+            "type": "null"
           }
         }
       }
@@ -467,12 +514,22 @@
           "type": {
             "const": "refuse"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
           "refuse": {
             "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "refuse": {
+            "type": "null"
           }
         }
       }

@@ -792,7 +792,7 @@
         "finance": null,
         "refuse": null
       },
-      "note": "fromVersionNo 제안. 미채택이면 기준은 baseVersionNo 3",
+      "note": "fromVersionNo 제안. 미채택이면 기준은 baseVersionNo 3. V2 기준이면 새 조건의 월 저축 50, V3 기준이면 60이라 결과로 구별된다",
       "record": {
         "typeOk": null,
         "outputOk": null,

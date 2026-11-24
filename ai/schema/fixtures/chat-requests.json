@@ -79,7 +79,7 @@
       ]
     },
     "three_versions": {
-      "note": "V2 = 월 50만원, V3 = V2에서 노트북을 2027-01로. 지금 V3를 보고 있음",
+      "note": "V2 = 월 50만원, V3 = V2에서 노트북을 2027-01로 옮기고 월 저축을 60만원으로. 지금 V3를 보고 있음. V3에만 월 60이 있어서 V2·V3 중 어느 버전을 기준으로 바꿨는지 새 조건의 월 저축으로 구별된다",
       "baseVersionNo": 3,
       "nextVersionNo": 4,
       "versions": [
@@ -151,12 +151,12 @@
         },
         {
           "no": 3,
-          "title": "노트북 2027년 1월",
+          "title": "노트북 1월·월 60만원",
           "condition": {
             "startMonth": "2026-11",
             "periodMonths": 12,
             "currentAsset": 500,
-            "monthlySaving": 50,
+            "monthlySaving": 60,
             "events": [
               {
                 "id": "ev-1",

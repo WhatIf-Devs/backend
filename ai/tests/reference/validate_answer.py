@@ -110,7 +110,8 @@ def check(text: str | None, kind: str, allowed: dict) -> dict:
 def _walk_numbers(obj, out_amounts, out_months):
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("achievementRate", "periodMonths", "versionNo", "no", "versionNos", "repeat"):
+            # 비율·기간·버전은 금액이 아니다. monthsToDeadline(기한까지 남은 개월 수)은 기간 목록에만 넣는다.
+            if k in ("achievementRate", "periodMonths", "monthsToDeadline", "versionNo", "no", "versionNos", "repeat"):
                 continue
             _walk_numbers(v, out_amounts, out_months)
     elif isinstance(obj, list):

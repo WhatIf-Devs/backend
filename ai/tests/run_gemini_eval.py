@@ -18,7 +18,7 @@
   --temperature 0             모델이 거부하면 생략
   --sleep 1                   요청 사이 대기(초). 429가 나면 늘린다
 결과
-  tests/results/interpret-<날짜시각>.json  질문별 출력·채점·시간
+  tests/results/interpret-<날짜시각(초까지)>.json  질문별 출력·채점·시간. 같은 이름이 있으면 -2, -3을 붙인다
   화면에 요약(유형 정확도, 출력 정확도, 평균·최대 시간, 틀린 질문 목록)
 """
 import argparse
@@ -80,6 +80,15 @@ def grade(q, out):
     return type_ok, any(strip_nulls(out) == strip_nulls(g) for g in goods)
 
 
+def result_path(stem):
+    """같은 이름의 결과 파일이 있으면 뒤에 -2, -3 … 을 붙여 덮어쓰지 않는다."""
+    base = os.path.join(ROOT, "tests", "results", stem)
+    path, n = base + ".json", 2
+    while os.path.exists(path):
+        path, n = f"{base}-{n}.json", n + 1
+    return path
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gemini-4-hydrogen")
@@ -136,9 +145,9 @@ def main():
         "wrong": [r["id"] for r in rows if not r["outputOk"]],
     }
     os.makedirs(os.path.join(ROOT, "tests", "results"), exist_ok=True)
-    name = f"interpret-{datetime.now():%Y%m%d-%H%M}{'-dry' if args.dry_run else ''}.json"
-    path = os.path.join(ROOT, "tests", "results", name)
-    with open(path, "w", encoding="utf-8") as f:
+    stem = f"interpret-{datetime.now():%Y%m%d-%H%M%S}{'-dry' if args.dry_run else ''}"
+    path = result_path(stem)
+    with open(path, "x", encoding="utf-8") as f:
         json.dump({"summary": summary, "results": rows}, f, ensure_ascii=False, indent=2)
     print("\n" + json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"\n결과 파일: {path}")
