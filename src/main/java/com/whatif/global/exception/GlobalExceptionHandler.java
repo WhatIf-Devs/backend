@@ -86,6 +86,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException e,
 		HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		// 반환값 검증 실패는 서버 코드의 잘못이라 입력 오류(400)로 바꾸지 않는다
+		if (status.is5xxServerError()) {
+			log.error("반환값 검증 실패: {}", request.getDescription(false), e);
+			return errorResponse(CommonErrorCode.INTERNAL_SERVER_ERROR, new HttpHeaders());
+		}
 		Optional<String> firstMessage = e.getParameterValidationResults().stream()
 			.sorted(Comparator.comparingInt(result -> result.getMethodParameter().getParameterIndex()))
 			.map(GlobalExceptionHandler::firstMessage)
