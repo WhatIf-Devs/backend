@@ -8,7 +8,7 @@ services:
       - 'POSTGRES_USER=whatif'
       - 'POSTGRES_PASSWORD=whatif-local'
     ports:
-      - '5433:5432'  # 호스트에 설치된 PostgreSQL(5432)과 겹치지 않게 5433 사용
+      - '127.0.0.1:5433:5432'  # 내 컴퓨터에서만 접속. 호스트의 PostgreSQL(5432)과 겹치지 않게 5433 사용
     volumes:
       - 'postgres-data:/var/lib/postgresql/data'
 
