@@ -5,6 +5,9 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPac
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import java.util.Map;
+import java.util.Set;
+
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -20,6 +23,12 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 final class ArchitectureRules {
 
 	private static final DescribedPredicate<JavaClass> ENUM = DescribedPredicate.describe("열거형", JavaClass::isEnum);
+
+	private static final Map<String, Set<String>> ALLOWED_DOMAIN_DEPENDENCIES = Map.of(
+		"ai", Set.of("simulation"),
+		"scenario", Set.of("simulation"),
+		"user", Set.of("scenario")
+	);
 
 	private final String domainRoot;
 	private final String globalRoot;
@@ -77,10 +86,38 @@ final class ArchitectureRules {
 	ArchRule simulationEngineIsPure() {
 		return noClasses().that().resideInAPackage(domainRoot + ".simulation.engine..")
 			.should().dependOnClassesThat().resideInAnyPackage(
-				"org.springframework..", "jakarta.persistence..", globalRoot + "..",
+				"org.springframework..", "jakarta.persistence..", "java.sql..", "javax.sql..", globalRoot + "..",
 				domainRoot + ".ai..", domainRoot + ".scenario..", domainRoot + ".product..", domainRoot + ".user..")
 			.because("계산 엔진은 스프링, DB, 다른 도메인에 의존하지 않는다")
 			.allowEmptyShould(true);
+	}
+
+	/**
+	 * 도메인 호출은 AGENTS.md에 적은 방향만 허용한다 (ai → simulation, scenario → simulation, user → scenario).
+	 * 새 방향이 필요하면 문서와 이 목록을 함께 고친다.
+	 */
+	ArchRule domainsDependOnlyInAllowedDirections() {
+		return classes().that().resideInAPackage(domainRoot + "..")
+			.should(dependOnlyOnAllowedDomains())
+			.because("도메인 호출 방향은 ai → simulation, scenario → simulation, user → scenario만 허용한다")
+			.allowEmptyShould(true);
+	}
+
+	private ArchCondition<JavaClass> dependOnlyOnAllowedDomains() {
+		return new ArchCondition<>("허용된 방향의 도메인에만 의존한다") {
+			@Override
+			public void check(JavaClass origin, ConditionEvents events) {
+				String originDomain = domainOf(origin.getPackageName());
+				Set<String> allowed = ALLOWED_DOMAIN_DEPENDENCIES.getOrDefault(originDomain, Set.of());
+				for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
+					String targetDomain = domainOf(dependency.getTargetClass().getBaseComponentType().getPackageName());
+					if (targetDomain == null || targetDomain.equals(originDomain) || allowed.contains(targetDomain)) {
+						continue;
+					}
+					events.add(SimpleConditionEvent.violated(dependency, dependency.getDescription()));
+				}
+			}
+		};
 	}
 
 	private String layer(String name) {

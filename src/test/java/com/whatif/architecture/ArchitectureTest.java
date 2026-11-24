@@ -27,6 +27,9 @@ class ArchitectureTest {
 	static final ArchRule 다른_도메인의_레포지토리와_엔티티를_직접_쓰지_않는다 = RULES.noOtherDomainRepositoriesOrEntities();
 
 	@ArchTest
+	static final ArchRule 도메인은_정해진_방향으로만_호출한다 = RULES.domainsDependOnlyInAllowedDirections();
+
+	@ArchTest
 	static final ArchRule 계산_엔진은_순수_코드다 = RULES.simulationEngineIsPure();
 
 }
