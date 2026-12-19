@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "whatif/condition.schema.json",
+  "title": "Condition",
+  "description": "API 공통 규칙 5-1 Condition (계산·AI·저장 공통). 금액은 만원 정수. 검증 에러는 공통 규칙 3장 CONDITION400_1~12(시작 월 → 기간 → 현재 자산 → 월 저축 → 이벤트 → 목표 순서, 첫 번째 하나만). 타입 불일치·필수값 누락·이벤트 type·repeat 값 오류는 COMMON400_1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "startMonth",
+    "periodMonths",
+    "currentAsset",
+    "monthlySaving",
+    "events"
+  ],
+  "properties": {
+    "startMonth": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+      "description": "계산 시작 월 YYYY-MM. 틀리면 CONDITION400_1"
+    },
+    "periodMonths": {
+      "type": "integer",
+      "minimum": 6,
+      "maximum": 120,
+      "description": "계산 기간 6~120개월. 범위 밖이면 CONDITION400_2"
+    },
+    "currentAsset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000,
+      "description": "현재 자산 0~100,000만원. 범위 밖이면 CONDITION400_3"
+    },
+    "monthlySaving": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "월 저축액 0~1,000만원. 범위 밖이면 CONDITION400_4"
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "이벤트 0~50개(제안, PM 확인 중). 없으면 []. 50개 초과는 CONDITION400_5. 배열 순서대로 검사하고 첫 번째 에러 하나만 돌려줌",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "type",
+          "amount",
+          "month",
+          "repeat"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "이벤트 ID. 프론트가 UUID로 생성, 1~64자. 같은 조건 안에서 중복 불가(JSON Schema로는 표현 못 함, 서버가 검사). 비었거나 64자 초과·중복이면 CONDITION400_9"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "이벤트 이름. 앞뒤 공백 제거 후 1~20자(minLength·maxLength는 공백 제거 전 기준이라 서버가 다시 검사). 틀리면 CONDITION400_6"
+          },
+          "type": {
+            "enum": [
+              "income",
+              "expense"
+            ],
+            "description": "income 수입 / expense 지출. 다른 값은 COMMON400_1"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "금액 1~100,000만원, 항상 양수. 범위 밖이면 CONDITION400_7"
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "시점 YYYY-MM. 형식이 틀리면 CONDITION400_8. 시작 다음 달~기간 끝이 아니면 에러가 아니라 계산에서 빼고 warnings(EVENT_OUT_OF_RANGE)"
+          },
+          "repeat": {
+            "enum": [
+              "once",
+              "monthly"
+            ],
+            "description": "once: 그달 한 번, monthly: 그달부터 기간 끝까지 매달 (정책표 3장). 다른 값은 COMMON400_1"
+          }
+        }
+      }
+    },
+    "goal": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "deadline"
+          ],
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20,
+              "description": "목표 이름. 선택, 0~20자. 비어 있거나 없으면 \"내 목표\". 20자 초과는 CONDITION400_10"
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "description": "목표 금액 1~1,000,000만원. 범위 밖이면 CONDITION400_11"
+            },
+            "deadline": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "목표 기한 YYYY-MM. 시작 다음 달~기간 끝. 벗어나면 CONDITION400_12"
+            }
+          }
+        }
+      ],
+      "description": "목표. 없으면 null"
+    }
+  }
+}
