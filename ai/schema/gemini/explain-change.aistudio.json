@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "answerText": {
+      "type": "string"
+    },
+    "summaryText": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "answerText",
+    "summaryText"
+  ]
+}
