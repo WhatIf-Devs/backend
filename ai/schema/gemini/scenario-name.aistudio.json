@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "suggestedName": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "suggestedName"
+  ]
+}

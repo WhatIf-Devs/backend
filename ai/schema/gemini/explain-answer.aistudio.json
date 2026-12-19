@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "answerText": {
+      "type": "string"
+    },
+    "highlightMonths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "answerText",
+    "highlightMonths"
+  ]
+}
