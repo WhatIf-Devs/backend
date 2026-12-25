@@ -8,8 +8,10 @@ import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,11 +20,13 @@ import com.whatif.domain.ai.service.prompt.AiTask;
 import com.whatif.domain.ai.service.prompt.PromptLoader;
 import com.whatif.domain.ai.service.validation.AllowedNumbers;
 import com.whatif.domain.ai.service.validation.AnswerKind;
+import com.whatif.global.client.gemini.GeminiCall;
 import com.whatif.global.client.gemini.GeminiClient;
 import com.whatif.global.client.gemini.GeminiClientException;
 import com.whatif.global.client.gemini.GeminiProperties;
 import com.whatif.global.client.gemini.GeminiProperties.Mode;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** 도커·키 없이 가짜 Gemini로 재생성 규칙을 확인한다. */
@@ -40,9 +44,11 @@ class AiTextGeneratorTest {
 
 	private final Deque<Object> replies = new ArrayDeque<>();
 	private int calls;
+	private GeminiCall lastCall;
 
 	private final GeminiClient fakeGemini = call -> {
 		calls++;
+		lastCall = call;
 		Object reply = replies.isEmpty() ? json(WRONG_AMOUNT, FORBIDDEN) : replies.poll();
 		if (reply instanceof RuntimeException e) {
 			throw e;
@@ -127,8 +133,107 @@ class AiTextGeneratorTest {
 		assertThat(calls).isEqualTo(1);
 	}
 
+	@Test
+	@DisplayName("canRetry가 false면 한 번만 부르고 실패한 필드는 null로 돌려준다")
+	void noRetryWhenCanRetryIsFalse() {
+		replies.add(json(OK_ANSWER, FORBIDDEN));
+
+		GeneratedText result = generate(() -> false);
+
+		assertThat(calls).isEqualTo(1);
+		assertThat(result.calls()).isEqualTo(1);
+		assertThat(result.texts()).containsEntry("answerText", OK_ANSWER).containsEntry("summaryText", null);
+		assertThat(result.failureReasons()).containsOnly(Map.entry("summaryText", "forbidden_phrase"));
+	}
+
+	@Test
+	@DisplayName("재생성 1번 뒤 canRetry가 false가 되면 두 번째 호출에서 멈춘다")
+	void stopsWhenCanRetryTurnsFalse() {
+		Deque<Boolean> retries = new ArrayDeque<>(List.of(true, false));
+
+		GeneratedText result = generate(retries::poll);
+
+		assertThat(calls).isEqualTo(2);
+		assertThat(result.calls()).isEqualTo(2);
+		assertThat(result.texts()).containsEntry("answerText", null).containsEntry("summaryText", null);
+	}
+
+	@Test
+	@DisplayName("answerText가 두 번째 시도에서 통과하면 acceptedOutputs에 두 번째 출력이 담긴다")
+	void acceptedOutputIsFromPassingAttempt() {
+		replies.add(json(WRONG_AMOUNT, OK_SUMMARY));
+		replies.add(json(OK_ANSWER, FORBIDDEN));
+
+		GeneratedText result = generate();
+
+		assertThat(result.acceptedOutputs().get("answerText").get("answerText").asString()).isEqualTo(OK_ANSWER);
+		assertThat(result.acceptedOutputs().get("summaryText").get("summaryText").asString()).isEqualTo(OK_SUMMARY);
+	}
+
+	@Test
+	@DisplayName("실패한 필드는 acceptedOutputs에 넣지 않는다")
+	void failedFieldIsNotInAcceptedOutputs() {
+		replies.add(json(OK_ANSWER, FORBIDDEN));
+
+		GeneratedText result = generate(() -> false);
+
+		assertThat(result.acceptedOutputs()).containsOnlyKeys("answerText");
+	}
+
+	@Test
+	@DisplayName("EXPLAIN_ANSWER 출력에서 highlightMonths 배열을 꺼낼 수 있다")
+	void highlightMonthsCanBeRead() {
+		replies.add(JsonMapper.builder().build().writeValueAsString(
+			Map.of("answerText", OK_ANSWER, "highlightMonths", List.of("2027-10"))));
+
+		GeneratedText result = generator.generate(AiTask.EXPLAIN_ANSWER, "{}",
+			Map.of("answerText", AnswerKind.EXPLAIN_RESULT), ALLOWED, () -> true);
+
+		JsonNode months = result.acceptedOutputs().get("answerText").get("highlightMonths");
+		assertThat(months.isArray()).isTrue();
+		assertThat(months.get(0).asString()).isEqualTo("2027-10");
+	}
+
+	@Test
+	@DisplayName("재생성 중 시간 초과가 나면 통과한 필드는 유지하고 나머지는 null, 이유는 timeout")
+	void timeoutDuringRegenerationKeepsAcceptedFields() {
+		replies.add(json(OK_ANSWER, FORBIDDEN));
+		replies.add(new GeminiClientException(GeminiClientException.Reason.TIMEOUT));
+
+		GeneratedText result = generate();
+
+		assertThat(calls).isEqualTo(2);
+		assertThat(result.texts()).containsEntry("answerText", OK_ANSWER).containsEntry("summaryText", null);
+		assertThat(result.failureReasons()).containsOnly(Map.entry("summaryText", "timeout"));
+	}
+
+	@Test
+	@DisplayName("Gemini 호출에 thinkingLevel LOW를 넣는다")
+	void sendsThinkingLevelLow() {
+		replies.add(json(OK_ANSWER, OK_SUMMARY));
+
+		generate();
+
+		assertThat(lastCall.thinkingLevel()).isEqualTo("LOW");
+	}
+
+	@Test
+	@DisplayName("toString에 답변 문장이 나오지 않는다")
+	void toStringHidesAnswerText() {
+		replies.add(json(OK_ANSWER, FORBIDDEN));
+
+		String text = generate(() -> false).toString();
+
+		assertThat(text).doesNotContain(OK_ANSWER).doesNotContain("answerText=")
+			.contains("calls=1").contains("forbidden_phrase");
+	}
+
 	private GeneratedText generate() {
-		return generator.generate(AiTask.EXPLAIN_CHANGE, "{}", CHANGE_FIELDS, ALLOWED);
+		return generate(() -> true);
+	}
+
+	private GeneratedText generate(BooleanSupplier canRetry) {
+		return generator.generate(AiTask.EXPLAIN_CHANGE, "{}", CHANGE_FIELDS, ALLOWED, canRetry);
 	}
 
 	private static String json(String answerText, String summaryText) {
